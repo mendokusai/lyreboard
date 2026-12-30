@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-season={if Lyreboard.Holiday.active?(), do: "holiday"}
+  data-season-key={if Lyreboard.Holiday.active?(), do: Lyreboard.Holiday.season_key()}
+  data-front-door={assigns[:front_door] && "true"}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2a1c13" />
+    <link rel="manifest" href={~p"/manifest.webmanifest"} />
+    <link rel="icon" type="image/png" sizes="64x64" href={~p"/icons/favicon-64.png"} />
+    <link rel="apple-touch-icon" href={~p"/icons/apple-touch-icon.png"} />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <meta :if={assigns[:socket_token]} name="socket-token" content={@socket_token} />
+    <.live_title default="Lyreboard" suffix=" · Lyreboard">
+      {assigns[:page_title]}
+    </.live_title>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+    <script>
+      (() => {
+        // Timber (theme): stored per device. No data-timber = match the phone.
+        const KEY = "lyreboard:timber";
+        const DARK = ["blackwood"];
+        const root = document.documentElement;
+        const syncChrome = () => {
+          const dark = DARK.includes(root.dataset.timber) ||
+            (!root.dataset.timber && matchMedia("(prefers-color-scheme: dark)").matches);
+          root.setAttribute("data-theme", dark ? "dark" : "light");
+          const shell = getComputedStyle(root).getPropertyValue("--shell").trim();
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", shell));
+        };
+        // In season, a device that never chose gets Holiday; choosing "Match
+        // phone" is remembered, so it sticks.
+        const apply = (t) => {
+          if (!t || t === "system") root.removeAttribute("data-timber");
+          else root.setAttribute("data-timber", t);
+          syncChrome();
+          window.dispatchEvent(new CustomEvent("lyreboard:timber", { detail: t }));
+        };
+        // Remember which season a choice was made in: in season, Holiday is the
+        // default over any earlier choice; one made this season sticks.
+        const SEASON_KEY = "lyreboard:timber-season";
+        const setTimber = (t) => {
+          localStorage.setItem(KEY, t || "system");
+          if (root.dataset.seasonKey) localStorage.setItem(SEASON_KEY, root.dataset.seasonKey);
+          apply(t);
+        };
+        const season = root.dataset.season === "holiday";
+        const stored = localStorage.getItem(KEY);
+        const choseThisSeason = season && localStorage.getItem(SEASON_KEY) === root.dataset.seasonKey;
+        // The welcome page always shows the default for the date: festive in
+        // season, the standard theme otherwise (whatever this device chose).
+        if (root.dataset.frontDoor) apply(season ? "holiday" : null);
+        else if (season) apply(choseThisSeason ? stored : "holiday");
+        // Out of season the holiday theme doesn't exist: fall back to the phone.
+        else apply(stored === "holiday" ? null : stored);
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncChrome);
+        window.addEventListener("storage", (e) => e.key === KEY && setTimber(e.newValue));
+        window.addEventListener("lyreboard:set-timber", (e) => setTimber(e.target.dataset.timberChoice));
+        window.addEventListener("lyreboard:close-timber", () => document.getElementById("timber-menu")?.hidePopover());
+      })();
+    </script>
+  </head>
+  <body>
+    {@inner_content}
+  </body>
+</html>

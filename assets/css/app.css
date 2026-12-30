@@ -1,0 +1,803 @@
+/* See the Tailwind configuration guide for advanced usage
+   https://tailwindcss.com/docs/configuration */
+
+@import "tailwindcss" source(none);
+@source "../css";
+@source "../js";
+@source "../../lib/lyreboard_web";
+
+/* A Tailwind plugin that makes "hero-#{ICON}" classes available.
+   The heroicons installation itself is managed by your mix.exs */
+@plugin "../vendor/heroicons";
+
+/* daisyUI Tailwind Plugin. You can update this file by fetching the latest version with:
+   curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui.js
+   Make sure to look at the daisyUI changelog: https://daisyui.com/docs/changelog/ */
+@plugin "../vendor/daisyui" {
+  themes: false;
+}
+
+/* daisyUI theme plugin. You can update this file by fetching the latest version with:
+  curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js
+  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
+  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
+@plugin "../vendor/daisyui-theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: "dark";
+  --color-base-100: oklch(30.33% 0.016 252.42);
+  --color-base-200: oklch(25.26% 0.014 253.1);
+  --color-base-300: oklch(20.15% 0.012 254.09);
+  --color-base-content: oklch(97.807% 0.029 256.847);
+  --color-primary: oklch(58% 0.233 277.117);
+  --color-primary-content: oklch(96% 0.018 272.314);
+  --color-secondary: oklch(58% 0.233 277.117);
+  --color-secondary-content: oklch(96% 0.018 272.314);
+  --color-accent: oklch(60% 0.25 292.717);
+  --color-accent-content: oklch(96% 0.016 293.756);
+  --color-neutral: oklch(37% 0.044 257.287);
+  --color-neutral-content: oklch(98% 0.003 247.858);
+  --color-info: oklch(58% 0.158 241.966);
+  --color-info-content: oklch(97% 0.013 236.62);
+  --color-success: oklch(60% 0.118 184.704);
+  --color-success-content: oklch(98% 0.014 180.72);
+  --color-warning: oklch(66% 0.179 58.318);
+  --color-warning-content: oklch(98% 0.022 95.277);
+  --color-error: oklch(58% 0.253 17.585);
+  --color-error-content: oklch(96% 0.015 12.422);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "../vendor/daisyui-theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: oklch(98% 0 0);
+  --color-base-200: oklch(96% 0.001 286.375);
+  --color-base-300: oklch(92% 0.004 286.32);
+  --color-base-content: oklch(21% 0.006 285.885);
+  --color-primary: oklch(70% 0.213 47.604);
+  --color-primary-content: oklch(98% 0.016 73.684);
+  --color-secondary: oklch(55% 0.027 264.364);
+  --color-secondary-content: oklch(98% 0.002 247.839);
+  --color-accent: oklch(0% 0 0);
+  --color-accent-content: oklch(100% 0 0);
+  --color-neutral: oklch(44% 0.017 285.786);
+  --color-neutral-content: oklch(98% 0 0);
+  --color-info: oklch(62% 0.214 259.815);
+  --color-info-content: oklch(97% 0.014 254.604);
+  --color-success: oklch(70% 0.14 182.503);
+  --color-success-content: oklch(98% 0.014 180.72);
+  --color-warning: oklch(66% 0.179 58.318);
+  --color-warning-content: oklch(98% 0.022 95.277);
+  --color-error: oklch(58% 0.253 17.585);
+  --color-error-content: oklch(96% 0.015 12.422);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* Add variants based on LiveView classes */
+@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
+@custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
+@custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
+
+/* Use the data attribute for dark mode  */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Make LiveView wrapper divs transparent for layout */
+[data-phx-session], [data-phx-teleported-src] { display: contents }
+
+/* This file is for your main application CSS */
+
+/* ───────────────────────── Lyreboard: Huon pine ─────────────────────────
+   Each theme is a Tasmanian timber: a page, the ink on it, and the shell
+   (header) around it. Graphite belongs to the companion alone; myrtle green
+   carries primary action and the caret. "Match phone" (no data-timber)
+   follows the OS: Huon by day, Blackwood by night. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Huon: planed Huon pine, the default light timber. */
+:root,
+[data-timber=huon] {
+  --page: #ecd49a;
+  --page-raised: #e3c47f;
+  --ink: #24170f;
+  --ink-muted: #5c4531;
+  --rule: rgb(42 28 19 / 0.14);
+  --shell: #2a1c13;
+  --shell-ink: #f3e3bd;
+  --shell-muted: #c9b386;
+  --accent: #3f5d3c;      /* myrtle */
+  --accent-ink: #f4ecd4;
+  --graphite: #57544d;    /* the companion's pencil */
+  --danger: #8e2f1f;
+  --shell-danger: #f0a08c;
+  --mark: #e8c879;        /* lyre mark on the shell */
+  color-scheme: light;
+}
+
+/* Myrtle: the salmon-pink Tasmanian myrtle timber. */
+[data-timber=myrtle] {
+  --page: #ecc7ad;
+  --page-raised: #e2b495;
+  --ink: #2b1510;
+  --ink-muted: #63392c;
+  --rule: rgb(59 32 25 / 0.15);
+  --shell: #3b2019;
+  --shell-ink: #f6dcc9;
+  --shell-muted: #d3a993;
+  --accent: #2f5a3a;
+  --accent-ink: #f3e6dc;
+  --graphite: #5a524e;
+  --danger: #8a2418;
+  --shell-danger: #f0a08c;
+  --mark: #f0b98f;
+  color-scheme: light;
+}
+
+/* Celery-top: pale, fine celery-top pine for bright sun and long reading. */
+[data-timber=celerytop] {
+  --page: #f3e9cc;
+  --page-raised: #e9dbb3;
+  --ink: #1f1a10;
+  --ink-muted: #5a5038;
+  --rule: rgb(52 44 24 / 0.14);
+  --shell: #4a3d22;
+  --shell-ink: #f5ecd2;
+  --shell-muted: #cfc09a;
+  --accent: #3f5d3c;
+  --accent-ink: #f4ecd4;
+  --graphite: #5b5850;
+  --danger: #8e2f1f;
+  --shell-danger: #f0a08c;
+  --mark: #e5cf8f;
+  color-scheme: light;
+}
+
+/* Blackwood: Tasmanian blackwood, the dark timber, with Huon-gold ink. */
+[data-timber=blackwood] {
+  --page: #221710;
+  --page-raised: #2e2017;
+  --ink: #f0e2bf;
+  --ink-muted: #bca57d;
+  --rule: rgb(240 226 191 / 0.12);
+  --shell: #150d08;
+  --shell-ink: #f0e2bf;
+  --shell-muted: #a89169;
+  --accent: #8fb48a;
+  --accent-ink: #14200f;
+  --graphite: #aaa598;
+  --danger: #e08a74;
+  --shell-danger: #e8957f;
+  --mark: #e8c879;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-timber]) {
+    --page: #221710;
+    --page-raised: #2e2017;
+    --ink: #f0e2bf;
+    --ink-muted: #bca57d;
+    --rule: rgb(240 226 191 / 0.12);
+    --shell: #150d08;
+    --shell-ink: #f0e2bf;
+    --shell-muted: #a89169;
+    --accent: #8fb48a;
+    --accent-ink: #14200f;
+    --graphite: #aaa598;
+    --danger: #e08a74;
+    --shell-danger: #e8957f;
+    --mark: #e8c879;
+    color-scheme: dark;
+  }
+}
+
+/* Browser surfaces take the timber, not browser defaults. */
+html { background: var(--shell); }
+body { background: var(--page); color: var(--ink); caret-color: var(--accent); }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--ink); }
+@layer base {
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+}
+* { scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+@keyframes saved-in { from { opacity: 0; transform: scale(0.4); } }
+.saved-dot { animation: saved-in 220ms cubic-bezier(.16,1,.3,1); }
+
+/* While an edit is pending, show "Saving…" instead of the last status. */
+.save-indicator #save-pending:not([hidden]) + #save-status { display: none; }
+
+/* Timber picker */
+.timber-menu { position-area: block-end span-inline-start; margin-top: 6px; }
+.timber-menu:popover-open { animation: timber-in 160ms cubic-bezier(.16,1,.3,1); }
+@keyframes timber-in { from { opacity: 0; transform: translateY(-4px); } }
+.timber-swatch { width: 28px; height: 28px; border-radius: 999px; border: 1px solid rgb(0 0 0 / 0.18); flex: none; }
+.swatch-huon { background: linear-gradient(135deg, #ecd49a 50%, #2a1c13 50%); }
+.swatch-myrtle { background: linear-gradient(135deg, #ecc7ad 50%, #3b2019 50%); }
+.swatch-celerytop { background: linear-gradient(135deg, #f3e9cc 50%, #4a3d22 50%); }
+.swatch-blackwood { background: linear-gradient(135deg, #221710 50%, #e8c879 50%); }
+.swatch-holiday { background: repeating-linear-gradient(135deg, #d7262b 0 5px, #fff8ec 5px 10px, #17472b 10px 15px); }
+.swatch-system { background: conic-gradient(#ecd49a 0 50%, #221710 50% 100%); }
+.timber-check { visibility: hidden; color: var(--accent); }
+html:not([data-timber]) [data-timber-choice=system] .timber-check,
+html[data-timber=holiday] [data-timber-choice=holiday] .timber-check,
+html[data-timber=huon] [data-timber-choice=huon] .timber-check,
+html[data-timber=myrtle] [data-timber-choice=myrtle] .timber-check,
+html[data-timber=celerytop] [data-timber-choice=celerytop] .timber-check,
+html[data-timber=blackwood] [data-timber-choice=blackwood] .timber-check { visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .saved-dot, .timber-menu:popover-open { animation: none; }
+}
+
+/* The writing surface (TipTap/ProseMirror). Same measure and rhythm as S0. */
+.lyre-prose { font-size: 18px; line-height: 1.6; color: var(--ink); outline: none; min-height: 60dvh; padding-top: 18px; }
+.lyre-prose:focus { outline: none; }
+.lyre-prose p { margin: 0 0 0.6em; }
+.lyre-prose h1, .lyre-prose h2, .lyre-prose h3 { font-weight: 700; line-height: 1.25; margin: 1.1em 0 0.4em; letter-spacing: -0.01em; }
+.lyre-prose h1 { font-size: 24px; } .lyre-prose h2 { font-size: 21px; } .lyre-prose h3 { font-size: 19px; }
+.lyre-prose ul, .lyre-prose ol { padding-left: 1.4em; margin: 0 0 0.6em; }
+.lyre-prose ul { list-style: disc; } .lyre-prose ol { list-style: decimal; }
+.lyre-prose blockquote { border-left: 2px solid var(--rule); padding-left: 0.9em; color: var(--ink-muted); }
+.lyre-prose code { font-size: 0.9em; background: var(--page-raised); padding: 0.05em 0.3em; border-radius: 4px; }
+.lyre-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder); color: var(--ink-muted); float: left; height: 0; pointer-events: none;
+}
+
+/* The companion's type-ahead: graphite, faint, tappable. Graphite is reserved
+   for the companion. */
+.lyre-ghost {
+  color: var(--graphite);
+  opacity: 0.72;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: ghost-in 180ms ease-out;
+}
+@keyframes ghost-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lyre-ghost { animation: none; } }
+
+/* Spelling companion: graphite, never red; a suggestion, not an alarm. */
+.lyre-spell { text-decoration: underline wavy color-mix(in srgb, var(--graphite) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.lyre-spell-anchor { position: relative; display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+.lyre-spell-chip {
+  position: absolute; bottom: 1.15em; left: -2px; z-index: 5;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: 14px; line-height: 1; padding: 6px 9px; border-radius: 8px;
+  color: var(--ink); background: var(--page-raised); border: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+  box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.35);
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  transition: opacity 600ms ease, transform 600ms ease;
+  animation: spell-in 220ms cubic-bezier(.16,1,.3,1);
+}
+.lyre-spell-chip.is-faded { animation: spell-out 700ms ease forwards; pointer-events: none; }
+.lyre-spell.is-fading { animation: spell-underline-out 700ms ease forwards; }
+@keyframes spell-out { to { opacity: 0; transform: translateY(2px); } }
+@keyframes spell-underline-out { to { text-decoration-color: transparent; } }
+.lyre-spell-leave { color: var(--graphite); font-size: 12px; padding-left: 6px; border-left: 1px solid var(--rule); }
+@keyframes spell-in { from { opacity: 0; transform: translateY(3px); } }
+.lyre-spell-review { margin-left: 0.6em; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.lyre-spell-review[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .lyre-spell-chip, .lyre-spell.is-fading { animation: none; transition: none; } .lyre-spell-chip.is-faded { opacity: 0; } }
+
+/* Margin agent: a faint graphite "}" beside the line, a quiet card under it.
+   Arrives as a shadow, then types; never sparkles. */
+.lyre-margin-line { position: relative; }
+.lyre-margin-line::after {
+  content: "}"; position: absolute; right: -0.9em; top: 50%; transform: translateY(-52%) scaleY(1.5);
+  color: color-mix(in srgb, var(--graphite) 70%, transparent); font-weight: 300; pointer-events: none;
+}
+.lyre-margin {
+  margin: 4px 0 14px; padding: 10px 12px 10px 14px; border-left: 2px solid color-mix(in srgb, var(--graphite) 45%, transparent);
+  border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--graphite) 7%, transparent);
+  color: var(--ink); font-size: 15px; line-height: 1.45; user-select: none; -webkit-user-select: none;
+}
+.lyre-margin.is-arriving { animation: margin-shadow 380ms ease-out; }
+@keyframes margin-shadow { from { opacity: 0; filter: blur(3px); transform: translateY(-2px); } }
+.lyre-margin-say { color: var(--graphite); font-style: italic; min-height: 1.45em; display: inline; }
+.lyre-margin-answer { margin: 0 0 8px; user-select: text; -webkit-user-select: text; }
+.lyre-margin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.lyre-margin-btn {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent); background: transparent;
+  transition: background 150ms ease;
+}
+.lyre-margin-btn:active { background: color-mix(in srgb, var(--graphite) 15%, transparent); }
+.lyre-margin-btn.is-primary { background: var(--accent); color: var(--page); border-color: transparent; }
+.lyre-margin-queries { border: 0; margin: 4px 0 0; padding: 0; }
+.lyre-margin-queries legend { font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
+.lyre-margin-query { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; }
+.lyre-margin-query input { width: 18px; height: 18px; accent-color: var(--accent); }
+.lyre-margin-sources { margin: 0 0 4px; padding-left: 1.3em; font-size: 13px; list-style: decimal; }
+.lyre-margin-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.lyre-margin-dots::after { content: "…"; display: inline-block; margin-left: 2px; color: var(--graphite); animation: margin-pulse 1.2s ease-in-out infinite; }
+@keyframes margin-pulse { 50% { opacity: 0.3; } }
+.lyre-prose blockquote { border-left: 2px solid var(--rule); padding-left: 12px; color: var(--ink-muted); margin: 6px 0; }
+.lyre-prose blockquote a { color: var(--accent); text-decoration: underline; }
+.lyre-prose ul[data-type="taskList"] { list-style: none; padding-left: 2px; }
+.lyre-prose ul[data-type="taskList"] li { display: flex; gap: 10px; align-items: flex-start; }
+.lyre-prose ul[data-type="taskList"] li > label { margin-top: 0.3em; }
+.lyre-prose ul[data-type="taskList"] input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.lyre-prose ul[data-type="taskList"] li > div { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .lyre-margin, .lyre-margin-dots::after { animation: none; } }
+
+/* Show your work */
+.lyre-work { padding: 14px 16px; border-radius: 12px; background: var(--page-raised); border: 1px solid var(--rule); }
+.lyre-work.is-muted { opacity: 0.72; }
+.lyre-work-status { font-size: 13px; color: var(--graphite); }
+.lyre-work-line { margin: 6px 0 4px; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.lyre-work-focus { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink); padding: 0 3px; border-radius: 3px; }
+.lyre-work-say { color: var(--graphite); font-style: italic; font-size: 15px; }
+.lyre-work-section { margin-top: 10px; }
+.lyre-work-section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 2px; }
+.lyre-work-section p { font-size: 15px; line-height: 1.5; }
+.lyre-work-queries { list-style: none; padding: 0; font-size: 14px; color: var(--ink-muted); }
+.lyre-work-queries li::before { content: "⌕ "; }
+.lyre-work-sources { margin-top: 4px; padding-left: 1.3em; list-style: decimal; font-size: 13px; }
+.lyre-work-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Selection → Ask the margin */
+.lyre-margin-ask {
+  position: absolute; z-index: 20; width: 150px; min-height: 40px; border-radius: 999px;
+  background: var(--shell); color: var(--shell-ink); font-size: 14px;
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.5);
+}
+.lyre-margin-ask[hidden] { display: none; }
+.lyre-margin-focus { font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
+.lyre-margin-focus mark { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink); padding: 0 3px; border-radius: 3px; }
+.lyre-work-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Findings: the agent's answers, kept in the note, foldable */
+.lyre-finding { margin: 6px 0 12px; border-left: 2px solid color-mix(in srgb, var(--graphite) 45%, transparent); padding-left: 12px; }
+.lyre-finding-toggle { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; color: var(--graphite); text-align: left; }
+.lyre-finding-chevron::before { content: "▾"; display: inline-block; transition: transform 150ms ease; }
+.lyre-finding[data-collapsed="true"] .lyre-finding-chevron::before { transform: rotate(-90deg); }
+.lyre-finding-body { color: var(--ink-muted); }
+.lyre-finding-body a { color: var(--accent); text-decoration: underline; }
+.lyre-finding[data-collapsed="true"] .lyre-finding-body { display: none; }
+
+/* ═══════════════════════════ HOLIDAY ═══════════════════════════════════
+   Deliberately over the top (the owner asked for it), but the page you
+   write on stays plain and readable: the jumper, lights, tinsel and snow
+   live in the chrome and behind the text, never on it. */
+[data-timber=holiday] {
+  --page: #fbf3e0;
+  --page-raised: #f3e4c4;
+  --ink: #2a1210;
+  --ink-muted: #6b3a2e;
+  --rule: rgb(90 20 20 / 0.14);
+  --shell: #17472b;          /* Christmas-jumper green */
+  --shell-ink: #fff8ec;
+  --shell-muted: #cfe3c8;
+  --accent: #b3191f;         /* Tasmanian Christmas-bell red */
+  --accent-ink: #fff8ec;
+  --graphite: #4f4b45;
+  --danger: #7a1410;
+  --shell-danger: #ffb4a3;
+  --mark: #ffd34d;           /* tinsel gold */
+  color-scheme: light;
+}
+/* A Santa hat, jaunty on the L of the wordmark. */
+.wordmark-hat { display: none; }
+[data-timber=holiday] .wordmark-hat {
+  display: block; position: absolute; left: -3px; top: -2px; width: 11px; height: 8.5px;
+  transform: rotate(-16deg); pointer-events: none; z-index: 1;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.3));
+}
+
+/* The jumper: knit stitches over the shell, a fair-isle band, then tinsel. */
+[data-timber=holiday] header {
+  background-color: var(--shell);
+  background-image:
+    repeating-linear-gradient(60deg, rgb(255 255 255 / 0.05) 0 3px, transparent 3px 9px),
+    repeating-linear-gradient(-60deg, rgb(255 255 255 / 0.05) 0 3px, transparent 3px 9px);
+  padding-bottom: 26px;
+}
+[data-timber=holiday] header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none;
+  background:
+    /* tinsel */
+    repeating-linear-gradient(100deg, #ffd34d 0 3px, #fff3b0 3px 5px, #e0a92a 5px 8px) bottom / 100% 6px no-repeat,
+    /* fair-isle band: snowflakes and zigzags on red */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Crect width='40' height='20' fill='%23b3191f'/%3E%3Cpath d='M0 4 L5 0 L10 4 L15 0 L20 4 L25 0 L30 4 L35 0 L40 4' fill='none' stroke='%23fff8ec' stroke-width='2'/%3E%3Cpath d='M20 7v10M15 12h10M16.5 8.5l7 7M23.5 8.5l-7 7' stroke='%23fff8ec' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='5' cy='12' r='1.6' fill='%23ffd34d'/%3E%3Ccircle cx='35' cy='12' r='1.6' fill='%23ffd34d'/%3E%3C/svg%3E") top / 40px 20px repeat-x;
+}
+[data-timber=holiday] header { position: sticky; }
+
+/* Fairy lights along the jumper's band. */
+.holiday-lights { display: none; }
+[data-timber=holiday] .holiday-lights {
+  display: flex; justify-content: space-between; position: absolute; left: 0; right: 0; bottom: 14px; height: 14px;
+  padding: 0 6px; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% -40%, transparent 60%, #1d2b1d 61% 66%, transparent 67%) 0 0 / 30px 14px repeat-x;
+}
+[data-timber=holiday] .holiday-lights span {
+  width: 8px; height: 11px; border-radius: 50% 50% 45% 45%; margin-top: 3px;
+  background: var(--bulb); box-shadow: 0 0 8px 2px var(--bulb);
+  animation: twinkle 1.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.37s);
+}
+[data-timber=holiday] .holiday-lights span:nth-child(5n+1) { --bulb: #ff3b3b; --i: 1; }
+[data-timber=holiday] .holiday-lights span:nth-child(5n+2) { --bulb: #ffd34d; --i: 3; }
+[data-timber=holiday] .holiday-lights span:nth-child(5n+3) { --bulb: #4ade80; --i: 2; }
+[data-timber=holiday] .holiday-lights span:nth-child(5n+4) { --bulb: #60a5fa; --i: 5; }
+[data-timber=holiday] .holiday-lights span:nth-child(5n)   { --bulb: #f472b6; --i: 4; }
+@media (max-width: 480px) { [data-timber=holiday] .holiday-lights span:nth-child(n+17) { display: none; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; box-shadow: 0 0 2px 0 var(--bulb); } }
+
+/* New note: a bauble. */
+[data-timber=holiday] #new-note {
+  background: radial-gradient(circle at 32% 28%, #ff8a80 0 10%, #e53935 22%, #8e0f14 78%);
+  box-shadow: 0 10px 22px -8px rgb(120 0 0 / 0.7), inset -4px -6px 10px rgb(0 0 0 / 0.25);
+  overflow: visible;
+}
+[data-timber=holiday] #new-note::before {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 16px; height: 10px; transform: translateX(-50%);
+  border-radius: 3px 3px 1px 1px; background: linear-gradient(90deg, #b8860b, #ffd34d 45%, #b8860b);
+}
+[data-timber=holiday] #new-note::after {
+  content: ""; position: absolute; top: -17px; left: 50%; width: 9px; height: 9px; transform: translateX(-50%);
+  border: 2px solid #ffd34d; border-radius: 50%;
+}
+
+/* Notes in the list are presents: a ribbon down the right and a bow. */
+[data-timber=holiday] #notes > li { position: relative; }
+[data-timber=holiday] #notes > li::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 30px; width: 6px; pointer-events: none;
+  background: linear-gradient(90deg, #8e0f14, #d7262b 40%, #8e0f14); opacity: 0.85;
+}
+[data-timber=holiday] #notes > li::after {
+  content: "🎀"; position: absolute; top: 50%; right: 18px; transform: translateY(-50%) rotate(-8deg);
+  font-size: 22px; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+}
+[data-timber=holiday] #notes > li a { padding-right: 64px; }
+
+/* The companion goes candy cane. */
+[data-timber=holiday] .lyre-margin { border-left: 0; position: relative; padding-left: 18px; }
+[data-timber=holiday] .lyre-margin::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(-45deg, #d7262b 0 6px, #fff8ec 6px 12px);
+}
+[data-timber=holiday] .lyre-margin-btn.is-primary {
+  background: repeating-linear-gradient(-45deg, #b3191f 0 10px, #c8282e 10px 20px);
+}
+[data-timber=holiday] .lyre-finding { border-left: 3px dotted #d7262b; }
+[data-timber=holiday] .saved-dot { background: #ffd34d !important; box-shadow: 0 0 6px 1px #ffd34d; animation: twinkle 2s ease-in-out infinite; }
+[data-timber=holiday] ::selection { background: rgb(215 38 43 / 0.25); }
+[data-timber=holiday] body { caret-color: #17472b; }
+
+/* The wordmark is tinsel. */
+[data-timber=holiday] .wordmark-text {
+  background: linear-gradient(100deg, #ffd34d 0%, #fff6c8 18%, #e0a92a 36%, #ffd34d 54%, #fffbe6 70%, #e0a92a 88%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: tinsel 3.5s linear infinite; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.35));
+}
+@keyframes tinsel { to { background-position: -220% 0; } }
+
+/* Titles get a candy-cane underline. */
+[data-timber=holiday] #note-title {
+  background: repeating-linear-gradient(-45deg, #d7262b 0 8px, #fff8ec 8px 16px) left bottom / 100% 6px no-repeat;
+  padding-bottom: 12px;
+}
+
+/* Holly in the corners and a snowdrift along the bottom, behind the text. */
+.holiday-decor { display: none; }
+[data-timber=holiday] .holiday-decor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+[data-timber=holiday] .holiday-holly {
+  position: absolute; bottom: 22px; width: 120px; height: 120px; opacity: 0.95; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%232f7d3e' stroke='%231c4d26' stroke-width='2'%3E%3Cpath d='M8 30 q14 -6 22 4 q8 -10 20 -4 q-4 10 4 18 q-12 2 -14 14 q-10 -6 -18 2 q-2 -12 -14 -14 q8 -8 0 -20z' transform='rotate(-25 30 40)'/%3E%3Cpath d='M40 8 q14 -6 22 4 q8 -10 20 -4 q-4 10 4 18 q-12 2 -14 14 q-10 -6 -18 2 q-2 -12 -14 -14 q8 -8 0 -20z' transform='rotate(20 62 20)'/%3E%3C/g%3E%3Cg fill='%23d7262b' stroke='%237a1410' stroke-width='1.5'%3E%3Ccircle cx='44' cy='44' r='8'/%3E%3Ccircle cx='58' cy='48' r='7'/%3E%3Ccircle cx='50' cy='58' r='7'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.7'%3E%3Ccircle cx='41' cy='41' r='2'/%3E%3Ccircle cx='55' cy='45' r='1.8'/%3E%3Ccircle cx='47' cy='55' r='1.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-timber=holiday] .holiday-holly-left { left: -40px; transform: rotate(-10deg); }
+[data-timber=holiday] .holiday-holly-right { right: -40px; transform: scaleX(-1) rotate(-10deg); }
+[data-timber=holiday] .holiday-drift {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 56' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C40 8 70 26 110 18 C150 10 170 30 210 22 C250 14 280 4 320 20 C350 32 380 14 400 22 V56 H0Z' fill='%23ffffff'/%3E%3Cpath d='M0 30 C40 8 70 26 110 18 C150 10 170 30 210 22 C250 14 280 4 320 20 C350 32 380 14 400 22' fill='none' stroke='%23c9dbe6' stroke-width='2'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 -2px 4px rgb(120 150 170 / 0.25));
+}
+
+/* Snow (holiday.js) falls behind the text. */
+#holiday-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+[data-timber=holiday] main { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-timber=holiday] .holiday-lights span, [data-timber=holiday] .saved-dot, [data-timber=holiday] .wordmark-text { animation: none; }
+}
+
+/* Opening a note: the saved text stays while the live editor loads. If that
+   takes more than a moment, the text breathes like ink settling; the editor
+   then arrives with a short fade. */
+[data-opening] .lyre-first-paint { animation: ink-settling 1.4s ease-in-out 250ms infinite; }
+@keyframes ink-settling { 50% { opacity: 0.55; } }
+.lyre-editor-host:not([hidden]) { animation: editor-arrive 180ms ease-out; }
+@keyframes editor-arrive { from { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-opening] .lyre-first-paint, .lyre-editor-host:not([hidden]) { animation: none; }
+}
+
+/* Welcome page examples: small pages drawn with the app's real styles. They
+   follow the welcome page's theme, which is the default for the date. */
+.lyre-example-page {
+  min-height: 0; padding: 18px 18px 14px; border-radius: 14px;
+  background: var(--page-raised); border: 1px solid var(--rule); font-size: 17px;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.lyre-example-page > :first-child { margin-top: 0; }
+.lyre-example-page .lyre-margin { margin-bottom: 0; }
+.lyre-example-page .lyre-spell-chip { animation: none; }
+#example-spelling .lyre-example-page { padding-top: 40px; }
+.lyre-example-page .lyre-margin-btn { display: inline-flex; align-items: center; }
+
+/* Links in notes, and the Open chip shown while the cursor is in one. */
+.lyre-prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.lyre-link-open {
+  position: absolute; z-index: 20; min-height: 36px; max-width: 210px; padding: 0 14px;
+  border-radius: 999px; background: var(--shell); color: var(--shell-ink); font-size: 14px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.5);
+}
+.lyre-link-open[hidden] { display: none; }
+
+/* Images in notes */
+.lyre-prose img.lyre-image { display: block; max-width: 100%; height: auto; margin: 10px 0; border-radius: 10px; clear: both; }
+/* Narrow images let text flow beside them; the note contains its floats. */
+.lyre-prose img.lyre-image[data-flow="left"] { float: left; clear: left; margin: 4px 16px 10px 0; }
+.lyre-prose img.lyre-image[data-flow="right"] { float: right; clear: right; margin: 4px 0 10px 16px; }
+.lyre-prose.ProseMirror { display: flow-root; }
+/* Tapping an image shows its size and side bar, and a corner handle. */
+.lyre-image-bar {
+  position: absolute; z-index: 40; display: flex; gap: 4px; padding: 4px; border-radius: 12px;
+  background: var(--page-raised); border: 1px solid var(--rule); box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.45);
+}
+.lyre-image-bar button {
+  min-height: 36px; padding: 0 10px; border-radius: 8px; font: 600 13px/1 system-ui, sans-serif; color: var(--ink);
+  background: none; cursor: pointer; transition: background-color 120ms ease;
+}
+.lyre-image-bar button:hover { background: var(--rule); }
+.lyre-image-bar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.lyre-image-bar .lyre-image-agent { font-size: 17px; color: var(--accent); padding: 0 12px; }
+.lyre-image-bar .lyre-image-agent[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* The picture's agent options */
+.lyre-image-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; min-width: 232px; display: flex; flex-direction: column; gap: 2px;
+  padding: 6px; border-radius: 14px; background: var(--page-raised); border: 1px solid var(--rule);
+  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.5); transform-origin: top right; animation: lyre-menu-in 140ms ease-out;
+}
+.lyre-image-menu[hidden] { display: none; }
+.lyre-image-bar .lyre-image-menu button {
+  min-height: 48px; padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 3px; text-align: left; border-radius: 10px;
+}
+.lyre-image-bar .lyre-image-menu button:focus { outline: none; }
+.lyre-image-menu[data-keys="true"] button:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lyre-image-bar .lyre-image-menu button:disabled { opacity: 0.7; cursor: progress; }
+.lyre-image-menu-label { font: 600 14px/1.1 system-ui, sans-serif; color: var(--ink); }
+.lyre-image-menu-hint { font: 400 12px/1.2 system-ui, sans-serif; color: var(--ink-muted); }
+@keyframes lyre-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .lyre-image-menu { animation: none; } }
+.lyre-image-handle {
+  position: absolute; z-index: 40; width: 28px; height: 28px; border-radius: 50%; cursor: nwse-resize; touch-action: none;
+  background: var(--accent); border: 3px solid var(--page); box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+.lyre-prose img.lyre-image.ProseMirror-selectednode { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Share panel under the note's meta line */
+.lyre-share-panel { margin: 6px 0 14px; padding: 14px 16px; border-radius: 12px; background: var(--page-raised); border: 1px solid var(--rule); }
+
+/* Who's here: other people's carets, selections and names */
+.collaboration-carets__caret {
+  position: relative; margin-left: -1px; margin-right: -1px; pointer-events: none; word-break: normal;
+  border-left: 2px solid; border-right: 0;
+}
+.collaboration-carets__label {
+  position: absolute; top: -1.45em; left: -2px; padding: 1px 6px; border-radius: 6px 6px 6px 0;
+  font: 600 11px/1.4 system-ui, sans-serif; color: #fff; white-space: nowrap; user-select: none;
+}
+.lyre-presence { color: var(--who); font-weight: 600; }
+.lyre-presence::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--who); }
+.collaboration-carets__label::after { content: attr(data-name); }
+
+/* Issues and to-dos: labels and the list filter */
+.lyre-status { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; vertical-align: 2px; margin-right: 6px; border: 1px solid transparent; }
+.lyre-status.is-open { background: color-mix(in srgb, #2e6da4 16%, transparent); color: #1f4f7a; }
+.lyre-status.is-doing { background: color-mix(in srgb, #b9770e 20%, transparent); color: #7a4c07; }
+.lyre-status.is-done { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+.lyre-status.is-off { background: transparent; color: var(--ink-muted); border-color: var(--rule); font-weight: 500; }
+[data-timber=blackwood] .lyre-status.is-open { color: #9cc4dc; } [data-timber=blackwood] .lyre-status.is-doing { color: #e8c27a; }
+.lyre-issue-controls { margin: 0 0 10px; }
+.lyre-board-heading { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+.lyre-board-heading span { margin-left: 4px; font-weight: 700; }
+.lyre-issue { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--page-raised); border: 1px solid var(--rule); }
+.lyre-issue-progress { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.lyre-todo { display: flex; gap: 12px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+.lyre-todo input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+.lyre-todo.is-done [data-role=text] { text-decoration: line-through; color: var(--ink-muted); }
+.lyre-todo-note { font-size: 13px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+#not-issue, .lyre-issue-controls button { background: none; cursor: pointer; font: inherit; }
+.lyre-issue-controls .lyre-status { font-size: 12px; font-weight: 700; }
+.lyre-filter { padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--ink-muted); border: 1px solid var(--rule); }
+.lyre-filter.is-active { color: var(--accent-ink); background: var(--accent); border-color: transparent; font-weight: 700; }
+.lyre-todo-count { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* Code blocks: monospace on a raised page, scroll sideways, highlighted
+   with the timber's own colours. */
+.lyre-prose pre.lyre-code {
+  margin: 10px 0; padding: 12px 14px; border-radius: 10px; overflow-x: auto;
+  background: var(--page-raised); border: 1px solid var(--rule);
+  font: 14px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; white-space: pre;
+}
+.lyre-prose pre.lyre-code code { background: none; padding: 0; font-size: inherit; color: var(--ink); }
+.lyre-code .hljs-keyword, .lyre-code .hljs-built_in, .lyre-code .hljs-selector-tag { color: var(--accent); font-weight: 600; }
+.lyre-code .hljs-string, .lyre-code .hljs-regexp, .lyre-code .hljs-symbol { color: #8a5a1f; }
+.lyre-code .hljs-number, .lyre-code .hljs-literal { color: #7a3d5c; }
+.lyre-code .hljs-comment, .lyre-code .hljs-quote { color: var(--ink-muted); font-style: italic; }
+.lyre-code .hljs-title, .lyre-code .hljs-function .hljs-title, .lyre-code .hljs-title.function_ { color: #2f5f7a; }
+.lyre-code .hljs-attr, .lyre-code .hljs-variable, .lyre-code .hljs-params { color: var(--ink); }
+[data-timber=blackwood] .lyre-code .hljs-string { color: #e0b878; }
+[data-timber=blackwood] .lyre-code .hljs-number { color: #d8a0c0; }
+[data-timber=blackwood] .lyre-code .hljs-title { color: #9cc4dc; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-timber]) .lyre-code .hljs-string { color: #e0b878; }
+  :root:not([data-timber]) .lyre-code .hljs-number { color: #d8a0c0; }
+  :root:not([data-timber]) .lyre-code .hljs-title { color: #9cc4dc; }
+}
+
+/* Cropping an image: the picture, a box with corner and edge handles, and
+   everything outside the box dimmed. */
+.lyre-cropper {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 16px; background: rgb(20 14 10 / 0.88); touch-action: none;
+}
+.lyre-cropper-stage { position: relative; line-height: 0; }
+.lyre-cropper-stage img { display: block; user-select: none; border-radius: 4px; }
+/* the dimming outside the box, clipped to the picture; handles sit above it */
+.lyre-crop-shade { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 4px; }
+.lyre-crop-hole { position: absolute; box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55); }
+.lyre-crop-box {
+  position: absolute; cursor: move; outline: 2px solid #fff;
+  background-image: linear-gradient(to right, transparent 33.2%, rgb(255 255 255 / 0.35) 33.3%, transparent 33.4%, transparent 66.5%, rgb(255 255 255 / 0.35) 66.6%, transparent 66.7%),
+    linear-gradient(to bottom, transparent 33.2%, rgb(255 255 255 / 0.35) 33.3%, transparent 33.4%, transparent 66.5%, rgb(255 255 255 / 0.35) 66.6%, transparent 66.7%);
+}
+.lyre-crop-handle { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / 0.5); touch-action: none; }
+.lyre-crop-handle.is-nw { left: 0; top: 0; cursor: nwse-resize; }
+.lyre-crop-handle.is-n { left: 50%; top: 0; cursor: ns-resize; }
+.lyre-crop-handle.is-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.lyre-crop-handle.is-e { left: 100%; top: 50%; cursor: ew-resize; }
+.lyre-crop-handle.is-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.lyre-crop-handle.is-s { left: 50%; top: 100%; cursor: ns-resize; }
+.lyre-crop-handle.is-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.lyre-crop-handle.is-w { left: 0; top: 50%; cursor: ew-resize; }
+.lyre-cropper-actions { display: flex; gap: 8px; }
+.lyre-cropper-actions button {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 15px/1 system-ui, sans-serif; color: #fff;
+  background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.25); cursor: pointer;
+}
+.lyre-cropper-actions button.is-primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+
+/* P?: a small chip where the picture will go, until it's chosen */
+.lyre-picture-slot {
+  display: inline-flex; align-items: center; gap: 2px; margin: 6px 0; padding: 2px 2px 2px 4px;
+  border: 1px dashed var(--rule); border-radius: 999px; background: var(--page-raised);
+}
+.lyre-picture-add {
+  min-height: 32px; padding: 0 10px; border-radius: 999px; background: none; color: var(--ink-muted);
+  font: 600 13px/1 system-ui, sans-serif; cursor: pointer; transition: color 120ms ease, background-color 120ms ease;
+}
+.lyre-picture-add::before { content: "+ "; color: var(--accent); }
+.lyre-picture-add:hover { color: var(--accent); background: var(--rule); }
+.lyre-picture-dismiss {
+  width: 28px; height: 28px; border-radius: 50%; background: none; color: var(--ink-muted); font-size: 16px; line-height: 1; cursor: pointer;
+}
+.lyre-picture-dismiss:hover { background: var(--rule); color: var(--ink); }
+/* V?: a small recording chip where the words will go */
+.lyre-voice-slot {
+  display: inline-flex; align-items: center; gap: 4px; margin: 6px 0; padding: 2px 2px 2px 12px;
+  border: 1px dashed var(--rule); border-radius: 999px; background: var(--page-raised);
+  font: 600 13px/1 system-ui, sans-serif; color: var(--ink-muted);
+}
+.lyre-voice-slot[data-state="recording"] { border-style: solid; border-color: color-mix(in srgb, var(--danger) 45%, var(--rule)); color: var(--ink); }
+.lyre-voice-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-muted); flex: none; }
+.lyre-voice-slot[data-state="recording"] .lyre-voice-dot { background: var(--danger); animation: lyre-voice-pulse 1.2s ease-in-out infinite; }
+.lyre-voice-slot[data-state="working"] .lyre-voice-dot { background: var(--accent); animation: lyre-voice-pulse 0.8s ease-in-out infinite; }
+.lyre-voice-status { min-width: 3.2em; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.lyre-voice-slot button {
+  min-height: 32px; padding: 0 10px; border-radius: 999px; background: none; color: var(--ink-muted);
+  font: inherit; cursor: pointer; transition: color 120ms ease, background-color 120ms ease;
+}
+.lyre-voice-slot button:hover { color: var(--accent); background: var(--rule); }
+.lyre-voice-slot .lyre-voice-done { color: var(--accent); }
+.lyre-voice-slot .lyre-voice-cancel { width: 28px; height: 28px; padding: 0; font-size: 16px; }
+.lyre-voice-slot:not([data-state="recording"]) .lyre-voice-done,
+.lyre-voice-slot:not([data-state="idle"]) .lyre-voice-record,
+.lyre-voice-slot[data-state="working"] .lyre-voice-cancel { display: none; }
+@keyframes lyre-voice-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .lyre-voice-slot .lyre-voice-dot { animation: none !important; } }
+
+/* the welcome page's P? example: a small picture with text flowing beside it */
+.lyre-welcome-pic {
+  float: left; width: 34%; aspect-ratio: 4 / 3; margin: 4px 14px 6px 0; border-radius: 8px;
+  background: linear-gradient(180deg, #9cc4dc 0%, #cfe3ea 45%, #6f8f5a 46%, #4f6e3e 100%);
+}
+
+/* ── The note's menu (top right, beside the save status) ──────────────── */
+.note-menu-button { color: var(--shell-muted); transition: color 160ms ease, background-color 160ms ease; }
+.note-menu-button:hover, .note-menu-button:has(+ .note-menu:popover-open) { color: var(--shell-ink); }
+.note-menu-button:active, .note-menu-button:has(+ .note-menu:popover-open) { background: rgb(255 255 255 / 0.08); }
+.note-menu-button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
+/* The menu drops from the button */
+.note-menu {
+  position-area: block-end span-inline-start; margin: 6px 0 0; padding: 6px; min-width: 216px;
+  border-radius: 12px; border: 1px solid var(--rule); background: var(--page-raised); color: var(--ink);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.5);
+}
+.note-menu:popover-open { display: flex; flex-direction: column; animation: note-menu-in 260ms cubic-bezier(.16, 1, .3, 1) 60ms both; transform-origin: top right; }
+@keyframes note-menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+.note-menu-item {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-size: 15px; text-align: left; color: var(--ink); background: none; cursor: pointer; text-decoration: none;
+  transition: background-color 120ms ease;
+}
+.note-menu-item:hover, .note-menu-item:focus-visible { background: var(--rule); outline: none; }
+.note-menu-icon { width: 20px; height: 20px; flex: none; color: var(--ink-muted); }
+.note-menu-item.is-danger { margin-top: 4px; border-top: 1px solid var(--rule); border-radius: 0 0 8px 8px; color: var(--danger); }
+.note-menu-item.is-danger .note-menu-icon { color: var(--danger); }
+
+/* Toasts (out-of-sight results: an upload from the menu, a failed picture) */
+.lyre-toasts {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+}
+.lyre-toast {
+  max-width: min(88vw, 420px); padding: 10px 16px; border-radius: 16px; text-align: center; line-height: 1.4; background: var(--shell); color: var(--shell-ink); font-size: 14px;
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.55); animation: toast-in 220ms cubic-bezier(.16, 1, .3, 1);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.lyre-toast.is-leaving { opacity: 0; transform: translateY(6px); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .note-menu:popover-open, .lyre-toast { animation: none; }
+}

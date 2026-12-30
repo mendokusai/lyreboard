@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Check the local toolchain Lyreboard needs. Safe to run any time; changes nothing.
+set -u
+ok(){ printf "  \033[32m✓\033[0m %s\n" "$1"; }
+bad(){ printf "  \033[31m✗\033[0m %s\n" "$1"; FAIL=1; }
+FAIL=0
+FLY_MIN="0.5.39"   # fly sprites (Sprites 2) needs >=0.5.34; large file push needs >=0.5.39
+
+ver_ge(){ [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }
+
+echo "Lyreboard doctor"
+for t in elixir node gh; do command -v $t >/dev/null && ok "$t found" || bad "$t missing"; done
+
+if command -v fly >/dev/null; then
+  V=$(FLY_NO_UPDATE_CHECK=1 command fly version 2>/dev/null | awk '{print $2}' | sed 's/^v//;s/-.*//')
+  ver_ge "$V" "$FLY_MIN" && ok "flyctl $V (>= $FLY_MIN)" || bad "flyctl $V is older than $FLY_MIN — run: brew upgrade flyctl"
+  LATEST=$(brew info --json=v2 flyctl 2>/dev/null | python3 -c 'import sys,json;print(json.load(sys.stdin)["formulae"][0]["versions"]["stable"])' 2>/dev/null)
+  [ -n "$LATEST" ] && { [ "$V" = "$LATEST" ] && ok "flyctl is Homebrew's latest ($LATEST)" || bad "Homebrew has flyctl $LATEST — run: brew update && brew upgrade flyctl"; }
+  command fly auth whoami >/dev/null 2>&1 && ok "logged in to Fly" || bad "not logged in — run: fly auth login"
+  command fly sprites list >/dev/null 2>&1 && ok "fly sprites works ($(command fly sprites list 2>/dev/null | grep -vc 'automatically') sprites)" || bad "fly sprites failed"
+else
+  bad "flyctl missing — run: brew install flyctl"
+fi
+
+[ "$(uname -m)" = "x86_64" ] && echo "  ℹ Intel Mac: the 'sprites' Homebrew cask is arm64-only. Use 'fly sprites …' (Sprites 2) instead."
+exit $FAIL
