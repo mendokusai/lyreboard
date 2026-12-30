@@ -4,7 +4,7 @@
 
 <h1 align="center">Lyreboard</h1>
 
-<p align="center"><em>My notes, with an agent in the margin.</em></p>
+<p align="center"><em>Notes, with an agent in the margin.</em></p>
 
 Lyreboard is my personal agent on a Fly.io Sprite. It's a notes app whose companion learns how I write, answers my `Q?` questions from my own notes and the web, and turns a photo or a spoken list into to-dos. My other agents work through it too: Claude Code connects over MCP to read my notes and tick things off.
 
