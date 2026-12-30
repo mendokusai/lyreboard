@@ -6,6 +6,12 @@
 
 <p align="center"><em>Notes, with an agent in the margin.</em></p>
 
+<p align="center">
+  <a href="https://youtu.be/ygtAXvcEUBs"><img src="https://img.youtube.com/vi/ygtAXvcEUBs/maxresdefault.jpg" width="640" alt="Watch the Lyreboard demo on YouTube"></a>
+  <br>
+  <a href="https://youtu.be/ygtAXvcEUBs">▶ Watch the demo (3 minutes)</a>
+</p>
+
 Lyreboard is my personal agent on a Fly.io Sprite. It's a notes app whose companion learns how I write, answers my `Q?` questions from my own notes and the web, and turns a photo or a spoken list into to-dos. My other agents work through it too: Claude Code connects over MCP to read my notes and tick things off.
 
 It's named after the lyrebird, Australia's great mimic. It's built in Elixir (Phoenix LiveView) for Fly.io's **12 Days of Hack-mas**. The agents run on a **Sprite** and reach Claude and Deepgram through two Sprites **connectors**.
