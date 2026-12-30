@@ -83,6 +83,15 @@ jobs:
       - run: mix deps.get
       - run: npm ci
         working-directory: assets
+      # Erlang's TLS check rejects GitHub's release certificate chain
+      # (max_path_length_reached), so fetch Tailwind with curl when the cache
+      # doesn't have it. tailwind.install --if-missing then leaves it alone.
+      - name: Fetch Tailwind
+        run: |
+          mkdir -p _build
+          [ -x _build/tailwind-linux-x64 ] || { curl -fsSL -o _build/tailwind-linux-x64 \
+            https://github.com/tailwindlabs/tailwindcss/releases/download/v4.1.7/tailwindcss-linux-x64 \
+            && chmod +x _build/tailwind-linux-x64; }
       - run: mix assets.setup
 
       - name: Install Playwright
