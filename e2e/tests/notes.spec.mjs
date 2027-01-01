@@ -43,6 +43,27 @@ test("is installable: manifest and service worker are live", async ({ page }) =>
     .toBe("activated");
 });
 
+test("Install app appears in the menu only when the browser offers installing", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#timber-button").click();
+  await expect(page.locator("#install-app")).toBeHidden();
+  await page.keyboard.press("Escape");
+
+  // Chrome fires this when the app can be installed; stand in for it.
+  await page.evaluate(() => {
+    const e = new Event("beforeinstallprompt", { cancelable: true });
+    e.prompt = () => { window.__prompted = (window.__prompted || 0) + 1; };
+    e.userChoice = Promise.resolve({ outcome: "accepted" });
+    window.dispatchEvent(e);
+  });
+  await page.locator("#timber-button").click();
+  await page.locator("#install-app").click();
+  await expect.poll(() => page.evaluate(() => window.__prompted)).toBe(1);
+  await expect(page.locator("#timber-menu")).toBeHidden();
+  await page.locator("#timber-button").click();
+  await expect(page.locator("#install-app")).toBeHidden();
+});
+
 test("leaving straight after typing keeps the last words", async ({ page }) => {
   await openNewNote(page);
 

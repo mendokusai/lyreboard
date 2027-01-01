@@ -26,6 +26,7 @@ import {hooks as colocatedHooks} from "phoenix-colocated/lyreboard"
 import {initHoliday} from "./holiday.js"
 import topbar from "../vendor/topbar"
 import { NoteEditor } from "./editor/note_editor.js"
+import { setupInstall } from "./install.js"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -84,7 +85,9 @@ if (process.env.NODE_ENV === "development") {
 }
 
 
-// Register the service worker so Lyreboard is installable as a standalone app.
+// Register the service worker so Lyreboard is installable as a standalone app,
+// and offer "Install app" in the menu where the browser supports it.
+setupInstall()
 if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"))
 }

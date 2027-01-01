@@ -5,6 +5,8 @@ defmodule LyreboardWeb.PwaTest do
   test "pages link the manifest and theme colour", %{conn: conn} do
     html = conn |> get(~p"/") |> html_response(200)
     assert html =~ ~s(rel="manifest")
+    # a stable address (not digested): Android identifies an installed app by it
+    assert html =~ ~s(<link rel="manifest" href="/manifest.webmanifest">)
     assert html =~ ~s(name="theme-color")
   end
 

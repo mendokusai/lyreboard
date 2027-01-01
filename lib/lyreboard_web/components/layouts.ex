@@ -337,6 +337,14 @@ defmodule LyreboardWeb.Layouts do
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </button>
+      <button
+        id="install-app"
+        type="button"
+        phx-click={JS.dispatch("lyreboard:install")}
+        class="install-app mt-1 w-full items-center gap-2 rounded-lg border-t border-[var(--rule)] px-3 py-2.5 text-left text-[15px] text-[var(--ink-muted)] hover:bg-[var(--rule)]"
+      >
+        Install app
+      </button>
       <.link
         id="agents-link"
         navigate={~p"/agents"}

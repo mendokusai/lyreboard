@@ -801,3 +801,8 @@ html[data-timber=blackwood] [data-timber-choice=blackwood] .timber-check { visib
 @media (prefers-reduced-motion: reduce) {
   .note-menu:popover-open, .lyre-toast { animation: none; }
 }
+
+/* "Install app" shows only once the browser says Lyreboard can be installed
+   (install.js sets data-installable on <html>). */
+.install-app { display: none; }
+html[data-installable] .install-app { display: flex; }
