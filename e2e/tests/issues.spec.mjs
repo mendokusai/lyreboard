@@ -31,7 +31,7 @@ test("I? turns a note into an issue; the list labels it and can filter to issues
   await shot(page, "78-issue-note");
 
   await page.locator("#back-link").click();
-  await page.waitForURL("/");
+  await page.waitForURL(/\/\?filter=issues$/); // back to where the issue is listed
   const row = page.locator("#notes li", { hasText: "Share link wraps on small phones" });
 
   await expect(row.locator(".lyre-status.is-doing")).toHaveText("Doing");
@@ -39,9 +39,20 @@ test("I? turns a note into an issue; the list labels it and can filter to issues
   await expect(page.locator("#note-filter")).toBeVisible();
   await shot(page, "79-issue-list");
 
-  await page.locator("#filter-issues").click();
-  await expect(page).toHaveURL(/filter=issues/);
-  await expect(page.locator("#notes li")).toHaveCount(1);
-  await page.locator("#filter-all").click();
+  await page.locator("#issue-filter-doing").click();
+  await expect(page).toHaveURL(/filter=issues&status=doing/);
+  await expect(row).toBeVisible();
+  await shot(page, "80-issue-filter-doing");
+  await page.locator("#issue-filter-done").click();
+  await expect(row).toHaveCount(0);
+  await expect(page.locator("#none-shown")).toBeVisible();
+
+  // plain notes are the default, and leave issues out
+  await page.locator("#filter-notes").click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(row).toHaveCount(0);
+  await expect(page.locator("#issue-filter")).toHaveCount(0);
+  await page.locator("#filter-all").click();
+  await expect(page).toHaveURL(/filter=all/);
+  await expect(row).toBeVisible();
 });

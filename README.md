@@ -28,7 +28,7 @@ Write as usual. When you want the agent, start or finish a line with a trigger:
 | `P?` | **Picture.** The camera or gallery opens and the picture lands on that line. Resize, crop or wrap text around it. Tap ✦ for the agent: **Read list** turns a photographed (even handwritten) list into to-dos, and **Describe** writes its alt text. |
 | `V?` | **Voice note.** Talk for up to two minutes, tap Done, and the words land in the note. |
 | `T?` | **To-do.** The line becomes a checklist item. |
-| `I?` | **Issue.** The note becomes an issue (Open, Doing, Done) whose to-dos are its tasks. |
+| `I?` | **Issue.** The note becomes an issue (Open, Doing, Done) whose to-dos are its tasks. Find it under **Issues** in the list, by status. |
 
 Underneath, without being asked:
 

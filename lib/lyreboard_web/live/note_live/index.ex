@@ -1,7 +1,7 @@
 defmodule LyreboardWeb.NoteLive.Index do
   use LyreboardWeb, :live_view
 
-  alias Lyreboard.Notes
+  alias Lyreboard.{Issues, Notes}
   alias Lyreboard.Notes.Note
   alias LyreboardWeb.RelativeTime
 
@@ -24,9 +24,10 @@ defmodule LyreboardWeb.NoteLive.Index do
      |> LyreboardWeb.DemoAssigns.assign_demo_left()
      |> assign(:all_notes, notes)
      |> assign(:deleted, Notes.list_deleted(socket.assigns.space))
-     |> assign(:filter, nil)
+     |> assign(filter: "notes", status: nil, none_shown?: false)
      |> assign(:empty?, notes == [])
-     |> stream(:notes, notes)}
+     # filled by handle_params, which knows the filter
+     |> stream(:notes, [])}
   end
 
   @impl true
@@ -42,44 +43,72 @@ defmodule LyreboardWeb.NoteLive.Index do
     notes = Notes.list_notes(space)
     deleted = Notes.list_deleted(space)
 
-    filter =
-      if deleted == [] and socket.assigns.filter == "deleted",
-        do: nil,
-        else: socket.assigns.filter
+    socket = assign(socket, all_notes: notes, deleted: deleted, empty?: notes == [])
 
-    {:noreply,
-     socket
-     |> assign(all_notes: notes, deleted: deleted, filter: filter, empty?: notes == [])
-     |> stream(:notes, Enum.filter(notes, &matches?(&1, filter)), reset: true)}
+    # Nothing left to restore: show everything, so the note that just came
+    # back is in view whether or not it's an issue.
+    if deleted == [],
+      do: {:noreply, push_patch(socket, to: ~p"/?filter=all")},
+      else: {:noreply, show(socket, socket.assigns.filter, socket.assigns.status)}
   end
 
-  # Issues and to-dos are just notes; the filter narrows the list to them.
+  # Issues and to-dos are just notes. The list opens on plain notes (the ones
+  # that aren't issues); the filter switches to the rest, and issues narrow
+  # again by status.
   @impl true
   def handle_params(params, _uri, socket) do
     if Map.has_key?(socket.assigns, :all_notes) do
-      filter = if params["filter"] in ["issues", "todos", "deleted"], do: params["filter"]
-      shown = Enum.filter(socket.assigns.all_notes, &matches?(&1, filter))
-      {:noreply, socket |> assign(:filter, filter) |> stream(:notes, shown, reset: true)}
+      filter = if params["filter"] in ~w(all todos issues deleted), do: params["filter"]
+
+      status =
+        if filter == "issues" and params["status"] in Issues.statuses(), do: params["status"]
+
+      {:noreply, show(socket, filter || "notes", status)}
     else
       {:noreply, socket}
     end
   end
 
-  defp matches?(_note, nil), do: true
-  defp matches?(_note, "deleted"), do: false
-  defp matches?(note, "issues"), do: note.status != nil
-  defp matches?(note, "todos"), do: Enum.any?(note.todos, &(not &1["done"]))
+  defp show(socket, filter, status) do
+    notes = Enum.filter(socket.assigns.all_notes, &matches?(&1, filter, status))
 
-  # The filter appears only once there are issues or to-dos to filter by.
-  defp filters(notes, deleted) do
-    [
-      {nil, "All", true},
-      {"issues", "Issues", Enum.any?(notes, &matches?(&1, "issues"))},
-      {"todos", "To-dos", Enum.any?(notes, &matches?(&1, "todos"))},
-      {"deleted", "Deleted", deleted != []}
-    ]
-    |> Enum.filter(fn {_, _, show} -> show end)
+    socket
+    |> assign(filter: filter, status: status, none_shown?: notes == [])
+    |> stream(:notes, notes, reset: true)
   end
+
+  defp matches?(_note, "all", _), do: true
+  defp matches?(_note, "deleted", _), do: false
+  defp matches?(note, "notes", _), do: note.status == nil
+  defp matches?(note, "issues", nil), do: note.status != nil
+  defp matches?(note, "issues", status), do: note.status == status
+  defp matches?(note, "todos", _), do: Enum.any?(note.todos, &(not &1["done"]))
+
+  # The filter appears only once there's something besides plain notes.
+  defp filters?(notes, deleted) do
+    deleted != [] or
+      Enum.any?(notes, &(matches?(&1, "issues", nil) or matches?(&1, "todos", nil)))
+  end
+
+  defp filters(deleted) do
+    [{"all", "All"}, {"notes", "Notes"}, {"todos", "To-dos"}, {"issues", "Issues"}] ++
+      if(deleted != [], do: [{"deleted", "Deleted"}], else: [])
+  end
+
+  defp filter_path("notes"), do: ~p"/"
+  defp filter_path(filter), do: ~p"/?filter=#{filter}"
+
+  # Tapping the chosen status again goes back to every issue.
+  defp status_path(status, status), do: ~p"/?filter=issues"
+  defp status_path(status, _current), do: ~p"/?filter=issues&status=#{status}"
+
+  defp none_message("notes", _), do: "No plain notes. Everything here is an issue."
+  defp none_message("todos", _), do: "No to-dos left to tick."
+  defp none_message("issues", nil), do: "No issues. Finish a line with I? to make a note one."
+  defp none_message("issues", "open"), do: "No open issues."
+  defp none_message("issues", "doing"), do: "No issues being worked on."
+  defp none_message("issues", "done"), do: "No issues done yet."
+  defp none_message(_, _), do: nil
 
   @impl true
   def render(assigns) do
@@ -99,21 +128,46 @@ defmodule LyreboardWeb.NoteLive.Index do
       </div>
 
       <nav
-        :if={length(filters(@all_notes, @deleted)) > 1}
+        :if={filters?(@all_notes, @deleted)}
         id="note-filter"
-        class="-mt-2 mb-2 flex justify-end gap-1"
+        class="-mt-2 mb-3 flex flex-wrap justify-end gap-1"
         aria-label="Filter notes"
       >
         <.link
-          :for={{key, label, _} <- filters(@all_notes, @deleted)}
-          id={"filter-#{key || "all"}"}
-          patch={if key, do: ~p"/?filter=#{key}", else: ~p"/"}
+          :for={{key, label} <- filters(@deleted)}
+          id={"filter-#{key}"}
+          patch={filter_path(key)}
           aria-current={if @filter == key, do: "true"}
           class={["lyre-filter", @filter == key && "is-active"]}
         >
           {label}
         </.link>
       </nav>
+
+      <nav
+        :if={@filter == "issues" and filters?(@all_notes, @deleted)}
+        id="issue-filter"
+        class="-mt-1 mb-3 flex justify-end gap-1"
+        aria-label="Filter issues by status"
+      >
+        <.link
+          :for={status <- Issues.statuses()}
+          id={"issue-filter-#{status}"}
+          patch={status_path(status, @status)}
+          aria-current={if @status == status, do: "true"}
+          class={["lyre-filter is-sub", @status == status && "is-active"]}
+        >
+          {Layouts.status_label(status)}
+        </.link>
+      </nav>
+
+      <p
+        :if={@none_shown? and not @empty? and @filter != "deleted"}
+        id="none-shown"
+        class="pt-12 text-center text-[16px] text-[var(--ink-muted)]"
+      >
+        {none_message(@filter, @status)}
+      </p>
 
       <ul :if={@filter == "deleted"} id="deleted-notes" class="-mx-6">
         <li
@@ -145,7 +199,7 @@ defmodule LyreboardWeb.NoteLive.Index do
         :if={@filter != "deleted"}
         id="notes"
         phx-update="stream"
-        class={["-mx-6", !(length(filters(@all_notes, @deleted)) > 1) && "-mt-6"]}
+        class={["-mx-6", !filters?(@all_notes, @deleted) && "-mt-6"]}
       >
         <li
           :for={{dom_id, note} <- @streams.notes}

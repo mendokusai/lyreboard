@@ -141,8 +141,9 @@ defmodule LyreboardWeb.NoteLive.Edit do
     ~H"""
     <Layouts.app flash={@flash} space={@space} demo_left={@demo_left} reduced={@reduced}>
       <:leading>
+        <%!-- An issue goes back to the issues: the plain list doesn't show it. --%>
         <a
-          href={~p"/"}
+          href={if @note.status, do: ~p"/?filter=issues", else: ~p"/"}
           id="back-link"
           class="-ml-2 flex items-center gap-1 rounded-md py-2 pl-1 pr-3 text-[15px] text-[var(--shell-ink)]"
         >

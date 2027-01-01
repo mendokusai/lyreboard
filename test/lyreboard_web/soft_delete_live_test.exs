@@ -22,6 +22,16 @@ defmodule LyreboardWeb.SoftDeleteLiveTest do
     assert has_element?(list, "#notes-#{note.id}")
   end
 
+  test "a restored issue is in view when the last deleted note comes back", %{conn: conn} do
+    {:ok, note} = Notes.create_note(Space.owner(), %{title: "Login bug"})
+    {:ok, _} = Lyreboard.Issues.set_status(Space.owner(), note.id, "open")
+    {:ok, _} = Notes.soft_delete(Space.owner(), note.id)
+    {:ok, list, _} = live(conn, ~p"/?filter=deleted")
+    list |> element("#restore-#{note.id}") |> render_click()
+    assert_patch(list, ~p"/?filter=all")
+    assert has_element?(list, "#notes-#{note.id}")
+  end
+
   test "nothing deleted: no Deleted filter", %{conn: conn} do
     {:ok, _} = Notes.create_note(Space.owner(), %{title: "Keep"})
     {:ok, view, _} = live(conn, ~p"/")

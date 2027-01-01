@@ -657,8 +657,11 @@ html[data-timber=blackwood] [data-timber-choice=blackwood] .timber-check { visib
 .lyre-todo-note { font-size: 13px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 #not-issue, .lyre-issue-controls button { background: none; cursor: pointer; font: inherit; }
 .lyre-issue-controls .lyre-status { font-size: 12px; font-weight: 700; }
-.lyre-filter { padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--ink-muted); border: 1px solid var(--rule); }
+.lyre-filter { padding: 4px 10px; border-radius: 999px; font-size: 13px; color: var(--ink-muted); border: 1px solid var(--rule); }
 .lyre-filter.is-active { color: var(--accent-ink); background: var(--accent); border-color: transparent; font-weight: 700; }
+/* The second row (issue statuses): outlined when chosen, so the filter above
+   stays the only filled one. */
+.lyre-filter.is-sub.is-active { color: var(--ink); background: var(--rule); border-color: var(--ink-muted); }
 .lyre-todo-count { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
 /* Code blocks: monospace on a raised page, scroll sideways, highlighted

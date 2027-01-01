@@ -29,7 +29,7 @@ defmodule Lyreboard.Demo do
        "Type-ahead learns a writer's words. This demo has learned a holiday-planning notebook: try typing \"Pack the\" or \"the fer\" and tap the grey text.",
        "Spelling never auto-corrects: a fix floats above a misspelt word and you tap it if you agree. There's one in Weekend plans.",
        "Finish a line starting with Q? to ask the margin agent, T? to make a to-do, or P? to add a picture right there. Or select some words and tap Ask the margin.",
-       "Finish a line with I? and the note becomes an issue: Open, Doing, Done. Its to-dos are its tasks, and the list labels and filters them. There's one in Porch light.",
+       "Finish a line with I? and the note becomes an issue: Open, Doing, Done. Its to-dos are its tasks, and they have their own filter in the list. Tap Issues there to find Porch light.",
        "Agent work shows everything the margin agent noticed, thought, searched and found."
      ]}
   ]

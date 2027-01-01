@@ -1,5 +1,5 @@
 defmodule LyreboardWeb.IssuesListTest do
-  @moduledoc "Issues and to-dos are just notes: labelled in the list, with a filter when there are any."
+  @moduledoc "Issues and to-dos are just notes: labelled in the list, which opens on plain notes and filters to the rest."
   use LyreboardWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
@@ -27,15 +27,18 @@ defmodule LyreboardWeb.IssuesListTest do
     {:ok, _} = Issues.set_status(Space.owner(), bug.id, "doing")
     trip = note_with_todo(Space.owner(), "Trip", "pack the esky")
 
+    # A fresh load shows plain notes (with or without to-dos), not issues.
     {:ok, view, _} = live(conn, ~p"/")
-    assert has_element?(view, "#notes-#{bug.id} .lyre-status.is-doing", "Doing")
+    assert has_element?(view, "#filter-notes[aria-current=true]")
+    refute has_element?(view, "#notes-#{bug.id}")
+    refute has_element?(view, "#issue-filter")
     assert has_element?(view, "#notes-#{trip.id} .lyre-todo-count", "0/1")
     assert has_element?(view, "#notes-#{plain.id}")
     assert has_element?(view, "#filter-issues")
     assert has_element?(view, "#filter-todos")
 
     view |> element("#filter-issues") |> render_click()
-    assert has_element?(view, "#notes-#{bug.id}")
+    assert has_element?(view, "#notes-#{bug.id} .lyre-status.is-doing", "Doing")
     refute has_element?(view, "#notes-#{plain.id}")
     refute has_element?(view, "#notes-#{trip.id}")
 
@@ -45,6 +48,50 @@ defmodule LyreboardWeb.IssuesListTest do
 
     view |> element("#filter-all") |> render_click()
     assert has_element?(view, "#notes-#{plain.id}")
+    assert has_element?(view, "#notes-#{bug.id}")
+    assert has_element?(view, "#notes-#{trip.id}")
+  end
+
+  test "issues narrow by status; tapping the chosen status shows them all again", %{conn: conn} do
+    [open, doing] =
+      for status <- ["open", "doing"] do
+        {:ok, note} = Notes.create_note(Space.owner(), %{title: "An issue"})
+        {:ok, _} = Issues.set_status(Space.owner(), note.id, status)
+        note
+      end
+
+    {:ok, view, _} = live(conn, ~p"/?filter=issues&status=doing")
+    assert has_element?(view, "#issue-filter-doing[aria-current=true]")
+    assert has_element?(view, "#notes-#{doing.id}")
+    refute has_element?(view, "#notes-#{open.id}")
+
+    view |> element("#issue-filter-open") |> render_click()
+    assert has_element?(view, "#notes-#{open.id}")
+    refute has_element?(view, "#notes-#{doing.id}")
+
+    view |> element("#issue-filter-done") |> render_click()
+    assert has_element?(view, "#none-shown")
+
+    view |> element("#issue-filter-done") |> render_click()
+    refute has_element?(view, "#none-shown")
+    assert has_element?(view, "#notes-#{open.id}")
+    assert has_element?(view, "#notes-#{doing.id}")
+  end
+
+  test "only issues: the plain list says so instead of looking empty", %{conn: conn} do
+    {:ok, note} = Notes.create_note(Space.owner(), %{title: "Login bug"})
+    {:ok, _} = Issues.set_status(Space.owner(), note.id, "open")
+    {:ok, view, _} = live(conn, ~p"/?filter=nonsense&status=open")
+    assert has_element?(view, "#filter-notes[aria-current=true]")
+    assert has_element?(view, "#none-shown")
+  end
+
+  test "back from an issue goes to the issues, where it's listed", %{conn: conn} do
+    {:ok, note} = Notes.create_note(Space.owner(), %{title: "Login bug"})
+    {:ok, view, _} = live(conn, ~p"/notes/#{note.id}")
+    assert has_element?(view, "#back-link[href='/']")
+    render_hook(view, "set_status", %{"status" => "open"})
+    assert has_element?(view, "#back-link[href='/?filter=issues']")
   end
 
   test "status controls show on a note only once it's an issue", %{conn: conn} do
