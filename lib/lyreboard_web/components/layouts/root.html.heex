@@ -12,6 +12,27 @@
     <link rel="manifest" href={~p"/manifest.webmanifest"} />
     <link rel="icon" type="image/png" sizes="64x64" href={~p"/icons/favicon-64.png"} />
     <link rel="apple-touch-icon" href={~p"/icons/apple-touch-icon.png"} />
+    <meta
+      name="description"
+      content="Notes, with an agent in the margin: ask with Q?, photograph a list into to-dos, voice notes, and Claude Code over MCP."
+    />
+    <%!-- Link previews (Bluesky, X, Slack, iMessage…) --%>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lyreboard" />
+    <meta property="og:title" content="Lyreboard" />
+    <meta
+      property="og:description"
+      content="Notes, with an agent in the margin: ask with Q?, photograph a list into to-dos, voice notes, and Claude Code over MCP."
+    />
+    <meta property="og:url" content={url(~p"/welcome")} />
+    <meta property="og:image" content={url(~p"/icons/social-card.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Lyreboard's festive lyrebird logo beside the name and the line: notes, with an agent in the margin."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="csrf-token" content={get_csrf_token()} />
     <meta :if={assigns[:socket_token]} name="socket-token" content={@socket_token} />
     <.live_title default="Lyreboard" suffix=" · Lyreboard">
